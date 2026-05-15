@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atlas de Coordenadas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & Variables ─────────────────────────────────────── */
+:root{
+  --bg:       #0c0e13;
+  --bg2:      #13161e;
+  --bg3:      #1a1e29;
+  --bg4:      #20253200;
+  --border:   #2a2f3d;
+  --border2:  #363d52;
+  --gold:     #d4a843;
+  --gold-l:   #f0c96a;
+  --gold-d:   #7a5f25;
+  --gold-glow:rgba(212,168,67,.15);
+  --text:     #e8e0cc;
+  --muted:    #7a7260;
+  --dim:      #444050;
+  --green:    #2d6b4a; --green-l:#4db87a; --green-dim:rgba(45,107,74,.2);
+  --red:      #7a2d2d; --red-l:  #d45555; --red-dim:  rgba(122,45,45,.2);
+  --purple:   #5a3d7a; --purple-l:#9a6dd4; --purple-dim:rgba(90,61,122,.2);
+  --blue:     #2d4a7a; --blue-l:  #5588d4; --blue-dim:  rgba(45,74,122,.2);
+  --orange:   #7a4a2d; --orange-l:#d4854d; --orange-dim:rgba(122,74,45,.2);
+  --r:5px; --rl:9px; --rx:14px;
+  --shadow: 0 4px 24px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Crimson Pro',Georgia,serif;font-size:16px;
+  min-height:100vh;
+  background-image:
+    radial-gradient(ellipse 60% 35% at 50% 0%,rgba(212,168,67,.05) 0%,transparent 65%),
+    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%232a2f3d' stroke-width='0.5'%3E%3Cpath d='M0 30h60M30 0v60'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ── Layout ─────────────────────────────────────────────────── */
+.wrap{max-width:980px;margin:0 auto;padding:1.75rem 1.25rem 4rem;}
+
+/* ── Header ─────────────────────────────────────────────────── */
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:2rem;padding-bottom:1rem;
+  border-bottom:1px solid var(--border);
+}
+.logo{display:flex;align-items:center;gap:.75rem;}
+.logo-icon{
+  width:38px;height:38px;border-radius:var(--r);
+  background:linear-gradient(135deg,var(--gold-d),var(--gold));
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+  box-shadow:0 0 14px var(--gold-glow);flex-shrink:0;
+}
+.logo-text h1{
+  font-family:'Cinzel',serif;font-size:1.15rem;font-weight:700;
+  color:var(--gold);letter-spacing:.12em;text-transform:uppercase;line-height:1;
+}
+.logo-text p{font-size:.75rem;color:var(--muted);font-style:italic;margin-top:.15rem;}
+.header-actions{display:flex;gap:.5rem;align-items:center;}
+
+/* ── World selector ──────────────────────────────────────────── */
+.world-bar{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);
+  padding:.6rem .9rem;margin-bottom:1.25rem;
+  display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;
+}
+.world-label{font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);flex-shrink:0;}
+.world-tabs{display:flex;gap:.4rem;flex-wrap:wrap;flex:1;}
+.world-tab{
+  font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;
+  padding:.3rem .8rem;border-radius:var(--r);border:1px solid var(--border);
+  background:transparent;color:var(--muted);cursor:pointer;transition:all .18s;
+}
+.world-tab:hover{border-color:var(--gold-d);color:var(--gold);}
+.world-tab.active{
+  background:var(--gold-glow);border-color:var(--gold-d);
+  color:var(--gold-l);box-shadow:0 0 8px var(--gold-glow);
+}
+.world-tab.add-world{color:var(--dim);border-style:dashed;}
+.world-tab.add-world:hover{color:var(--gold);border-color:var(--gold-d);}
+
+/* ── Tabs (main nav) ─────────────────────────────────────────── */
+.tabs{display:flex;gap:0;margin-bottom:1.25rem;border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;}
+.tab-btn{
+  flex:1;font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+  padding:.6rem .5rem;border:none;background:var(--bg2);color:var(--muted);
+  cursor:pointer;transition:all .18s;border-right:1px solid var(--border);
+}
+.tab-btn:last-child{border-right:none;}
+.tab-btn:hover{background:var(--bg3);color:var(--text);}
+.tab-btn.active{background:var(--gold-glow);color:var(--gold-l);}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+/* ── Buttons ─────────────────────────────────────────────────── */
+.btn{
+  font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+  padding:.48rem 1.1rem;border-radius:var(--r);border:1px solid;cursor:pointer;
+  transition:all .18s;display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap;
+}
+.btn-gold{background:var(--gold-glow);border-color:var(--gold-d);color:var(--gold);}
+.btn-gold:hover{background:rgba(212,168,67,.25);border-color:var(--gold);box-shadow:0 0 10px var(--gold-glow);}
+.btn-ghost{background:transparent;border-color:var(--border);color:var(--muted);}
+.btn-ghost:hover{border-color:var(--border2);color:var(--text);}
+.btn-danger{background:var(--red-dim);border-color:var(--red);color:var(--red-l);}
+.btn-danger:hover{background:rgba(122,45,45,.35);}
+.btn-sm{padding:.32rem .7rem;font-size:.68rem;}
+.btn:disabled{opacity:.35;cursor:not-allowed;}
+.btn-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
+
+/* ── Cards ───────────────────────────────────────────────────── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:1.25rem;margin-bottom:1rem;}
+.card-title{
+  font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--gold-d);margin-bottom:1rem;
+  display:flex;align-items:center;gap:.5rem;
+}
+.card-title::before{content:'';display:block;width:3px;height:12px;background:var(--gold-d);border-radius:2px;}
+
+/* ── Form fields ─────────────────────────────────────────────── */
+.fg{display:grid;gap:.6rem;margin-bottom:.6rem;}
+.fg-5{grid-template-columns:2.2fr .9fr .9fr .9fr 1.3fr;}
+.fg-2{grid-template-columns:1fr 1fr;}
+.fg-3{grid-template-columns:1fr 1fr 1fr;}
+label{display:block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.22rem;}
+input,select,textarea{
+  width:100%;background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--r);color:var(--text);
+  font-family:'Crimson Pro',serif;font-size:.95rem;
+  padding:.42rem .65rem;transition:border-color .2s,box-shadow .2s;outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--gold-d);box-shadow:0 0 0 3px var(--gold-glow);}
+textarea{resize:vertical;min-height:52px;font-size:.88rem;}
+select option{background:var(--bg3);}
+input[type=number]{font-family:'JetBrains Mono',monospace;font-size:.88rem;}
+
+/* Execute paste input */
+.exec-input{
+  font-family:'JetBrains Mono',monospace;font-size:.8rem;
+  background:var(--bg3);border:1px dashed var(--border2);
+  border-radius:var(--r);color:var(--green-l);padding:.6rem .8rem;
+}
+.exec-input::placeholder{color:var(--dim);}
+.exec-input:focus{border-color:var(--green);border-style:solid;}
+
+/* ── Execute preview ─────────────────────────────────────────── */
+.parse-preview{
+  display:none;background:var(--green-dim);border:1px solid var(--green);
+  border-radius:var(--r);padding:.65rem 1rem;margin-top:.5rem;
+  font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--green-l);
+  line-height:1.6;
+}
+.parse-preview.show{display:block;}
+.parse-preview span{color:var(--gold-l);font-weight:500;}
+
+/* ── Entry list ──────────────────────────────────────────────── */
+#list{display:grid;gap:.55rem;}
+.entry{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);
+  padding:.85rem 1.1rem;
+  display:grid;grid-template-columns:auto 1fr auto;
+  gap:.4rem .9rem;align-items:start;
+  transition:border-color .2s,box-shadow .2s;
+}
+.entry:hover{border-color:var(--border2);box-shadow:var(--shadow);}
+.badge{
+  font-family:'Cinzel',serif;font-size:.64rem;letter-spacing:.1em;
+  text-transform:uppercase;padding:.18rem .5rem;border-radius:3px;
+  border:1px solid;white-space:nowrap;margin-top:.18rem;flex-shrink:0;
+}
+.b-overworld{color:var(--green-l);border-color:var(--green);background:var(--green-dim);}
+.b-nether   {color:var(--red-l);  border-color:var(--red);  background:var(--red-dim);}
+.b-end      {color:var(--purple-l);border-color:var(--purple);background:var(--purple-dim);}
+.b-otro     {color:var(--blue-l); border-color:var(--blue); background:var(--blue-dim);}
+.entry-name{font-size:1rem;font-weight:500;line-height:1.2;}
+.entry-cat{font-size:.78rem;color:var(--muted);font-style:italic;}
+.entry-coords{
+  font-family:'JetBrains Mono',monospace;font-size:.78rem;
+  color:var(--gold);letter-spacing:.04em;margin-top:.18rem;
+}
+.entry-note{font-size:.82rem;color:var(--muted);font-style:italic;margin-top:.22rem;line-height:1.4;}
+.entry-date{font-size:.7rem;color:var(--dim);margin-top:.22rem;}
+.entry-actions{display:flex;gap:.3rem;flex-direction:column;align-items:flex-end;}
+.icon-btn{
+  background:transparent;border:1px solid transparent;border-radius:var(--r);
+  color:var(--dim);cursor:pointer;padding:.26rem .38rem;font-size:.82rem;
+  transition:all .15s;line-height:1;font-family:'JetBrains Mono',monospace;
+}
+.icon-btn:hover.del{border-color:var(--red);color:var(--red-l);background:var(--red-dim);}
+.icon-btn:hover.cp{border-color:var(--gold-d);color:var(--gold);background:var(--gold-glow);}
+.icon-btn:hover.nether{border-color:var(--red);color:var(--red-l);background:var(--red-dim);}
+.icon-btn:hover.tp{border-color:var(--green);color:var(--green-l);background:var(--green-dim);}
+.icon-btn-row{display:flex;gap:.3rem;}
+
+/* ── Nether panel ─────────────────────────────────────────────── */
+.nether-result{
+  background:var(--red-dim);border:1px solid var(--red);
+  border-radius:var(--r);padding:.6rem .9rem;margin-top:.4rem;
+  display:none;
+}
+.nether-result.show{display:block;}
+.nether-coords{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--red-l);}
+.nether-label{font-size:.7rem;color:var(--muted);margin-bottom:.2rem;text-transform:uppercase;letter-spacing:.08em;}
+
+/* ── Nether tab ──────────────────────────────────────────────── */
+.nether-calc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:1.25rem;}
+.nether-desc{font-size:.88rem;color:var(--muted);font-style:italic;line-height:1.6;margin-bottom:1rem;}
+.nether-desc strong{color:var(--red-l);}
+.result-box{
+  background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);
+  padding:1rem;margin-top:.8rem;display:none;
+}
+.result-box.show{display:block;}
+.result-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;flex-wrap:wrap;gap:.5rem;}
+.result-row:last-child{margin-bottom:0;}
+.result-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);}
+.result-coords{font-family:'JetBrains Mono',monospace;font-size:.92rem;font-weight:500;}
+.result-coords.ow{color:var(--green-l);}
+.result-coords.nw{color:var(--red-l);}
+
+/* ── Search bar ──────────────────────────────────────────────── */
+.search-bar{display:grid;grid-template-columns:1fr auto auto;gap:.6rem;margin-bottom:.9rem;align-items:end;}
+.search-wrap{position:relative;}
+.search-wrap input{padding-left:1.8rem;}
+.si{position:absolute;left:.6rem;top:50%;transform:translateY(-50%);color:var(--dim);pointer-events:none;font-size:.85rem;}
+.count{font-size:.75rem;color:var(--dim);font-style:italic;padding-top:.3rem;}
+
+/* ── Empty ───────────────────────────────────────────────────── */
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--dim);font-style:italic;line-height:1.9;}
+
+/* ── Export/Import tab ───────────────────────────────────────── */
+.io-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.io-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:1.25rem;}
+.io-desc{font-size:.85rem;color:var(--muted);font-style:italic;line-height:1.6;margin-bottom:.9rem;}
+.io-count{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--gold);margin-top:.6rem;}
+
+/* ── Modal ───────────────────────────────────────────────────── */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;
+  display:none;align-items:center;justify-content:center;padding:1rem;
+  backdrop-filter:blur(3px);
+}
+.modal-bg.show{display:flex;}
+.modal{
+  background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rx);
+  padding:1.75rem;max-width:420px;width:100%;box-shadow:var(--shadow);
+}
+.modal h2{font-family:'Cinzel',serif;font-size:.9rem;letter-spacing:.15em;color:var(--gold);text-transform:uppercase;margin-bottom:1rem;}
+.modal input{margin-bottom:.75rem;}
+.modal p{font-size:.85rem;color:var(--muted);font-style:italic;margin-bottom:.9rem;line-height:1.5;}
+
+/* ── Toast ───────────────────────────────────────────────────── */
+.toast{
+  position:fixed;bottom:1.5rem;right:1.5rem;
+  background:var(--bg2);border:1px solid var(--gold-d);color:var(--gold);
+  font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:.08em;
+  padding:.6rem 1.1rem;border-radius:var(--r);
+  opacity:0;transform:translateY(8px);transition:all .25s;
+  pointer-events:none;z-index:999;max-width:280px;
+}
+.toast.show{opacity:1;transform:translateY(0);}
+
+/* ── Responsive ──────────────────────────────────────────────── */
+@media(max-width:640px){
+  .fg-5{grid-template-columns:1fr 1fr 1fr;}
+  .fg-3{grid-template-columns:1fr 1fr;}
+  .io-grid{grid-template-columns:1fr;}
+  .search-bar{grid-template-columns:1fr;}
+  .entry{grid-template-columns:auto 1fr;}
+  .entry-actions{flex-direction:row;grid-column:1/-1;}
+  header{flex-wrap:wrap;gap:.75rem;}
+}
+@media(max-width:420px){
+  .fg-5{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🗺</div>
+      <div class="logo-text">
+        <h1>Atlas de Coordenadas</h1>
+        <p>Minecraft Coordinate Manager</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost btn-sm" onclick="openWorldModal()">+ Mundo</button>
+      <button class="btn btn-ghost btn-sm" onclick="openRenameModal(activeWorldId)">✏ Renombrar</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteWorld()" id="btn-del-world">Borrar mundo</button>
+    </div>
+  </header>
+
+  <!-- World selector -->
+  <div class="world-bar">
+    <span class="world-label">Mundo</span>
+    <div class="world-tabs" id="world-tabs"></div>
+  </div>
+
+  <!-- Main tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('coords',this)">📍 Coordenadas</button>
+    <button class="tab-btn" onclick="switchTab('nether',this)">🔥 Calculadora Nether</button>
+    <button class="tab-btn" onclick="switchTab('io',this)">💾 Export / Import</button>
+  </div>
+
+  <!-- ── TAB: Coordenadas ── -->
+  <div id="tab-coords" class="tab-content active">
+
+    <!-- Execute paste -->
+    <div class="card">
+      <div class="card-title">Pegar comando /execute</div>
+      <textarea id="exec-input" class="exec-input" rows="2"
+        placeholder="/execute in minecraft:overworld run tp @s -1405.46 81.00 -918.35 -68.41 15.11"
+        oninput="parseExecute()"></textarea>
+      <div class="parse-preview" id="parse-preview">
+        Extraído → X <span id="pp-x"></span> &nbsp;Y <span id="pp-y"></span> &nbsp;Z <span id="pp-z"></span>
+        &nbsp;·&nbsp; Dimensión: <span id="pp-dim"></span>
+      </div>
+      <div class="btn-row" style="margin-top:.7rem;">
+        <button class="btn btn-gold btn-sm" onclick="useExecute(false)" id="btn-use-exec" disabled>↓ Usar estas coordenadas</button>
+        <button class="btn btn-ghost btn-sm" onclick="useExecute(true)" id="btn-use-exec-nether" style="display:none">↓ Convertir a Nether y usar</button>
+        <button class="btn btn-ghost btn-sm" onclick="clearExec()">Limpiar</button>
+      </div>
+    </div>
+
+    <!-- Add form -->
+    <div class="card">
+      <div class="card-title">Nueva coordenada</div>
+      <div class="fg fg-5">
+        <div><label>Nombre / Lugar</label><input id="f-name" type="text" placeholder="Base principal…"></div>
+        <div><label>X</label><input id="f-x" type="number" placeholder="0" step="0.01"></div>
+        <div><label>Y</label><input id="f-y" type="number" placeholder="64" step="0.01"></div>
+        <div><label>Z</label><input id="f-z" type="number" placeholder="0" step="0.01"></div>
+        <div>
+          <label>Dimensión</label>
+          <select id="f-dim">
+            <option value="overworld">Overworld</option>
+            <option value="nether">Nether</option>
+            <option value="end">The End</option>
+            <option value="otro">Otro</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg fg-2">
+        <div><label>Categoría</label><input id="f-cat" type="text" placeholder="Base, Granja, Portal, Templo…"></div>
+        <div><label>Notas</label><input id="f-note" type="text" placeholder="Descripción breve…"></div>
+      </div>
+      <div class="btn-row" style="margin-top:.6rem;">
+        <button class="btn btn-gold" onclick="addEntry()" id="btn-add">＋ Añadir</button>
+        <button class="btn btn-ghost btn-sm" onclick="clearForm()">Limpiar</button>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-bar">
+      <div class="search-wrap">
+        <span class="si">⌕</span>
+        <input type="text" id="search" placeholder="Buscar nombre, categoría, notas…" oninput="renderList()">
+      </div>
+      <div>
+        <label>Dimensión</label>
+        <select id="filter-dim" onchange="renderList()">
+          <option value="">Todas</option>
+          <option value="overworld">Overworld</option>
+          <option value="nether">Nether</option>
+          <option value="end">The End</option>
+          <option value="otro">Otro</option>
+        </select>
+      </div>
+      <div>
+        <label>Orden</label>
+        <select id="sort-by" onchange="renderList()">
+          <option value="newest">Más reciente</option>
+          <option value="oldest">Más antiguo</option>
+          <option value="name">Nombre A→Z</option>
+          <option value="dim">Dimensión</option>
+        </select>
+      </div>
+    </div>
+    <div class="count" id="list-count"></div>
+    <div id="list"></div>
+  </div>
+
+  <!-- ── TAB: Nether ── -->
+  <div id="tab-nether" class="tab-content">
+    <div class="nether-calc">
+      <div class="card-title">Calculadora Overworld ↔ Nether</div>
+      <p class="nether-desc">
+        En el Nether <strong>1 bloque = 8 bloques</strong> en el Overworld.
+        Para crear un portal Nether correctamente alineado, divide tus coordenadas X y Z entre 8.
+        La coordenada Y no se convierte (ajústala manualmente).
+      </p>
+      <div class="fg fg-3" style="margin-bottom:.6rem;">
+        <div><label>X (Overworld)</label><input id="n-x" type="number" placeholder="-1405.46" step="0.01" oninput="calcNether()"></div>
+        <div><label>Y (Overworld)</label><input id="n-y" type="number" placeholder="81" step="0.01" oninput="calcNether()"></div>
+        <div><label>Z (Overworld)</label><input id="n-z" type="number" placeholder="-918.35" step="0.01" oninput="calcNether()"></div>
+      </div>
+      <div class="result-box" id="nether-result-box">
+        <div class="result-row">
+          <div>
+            <div class="result-label">🌿 Overworld (original)</div>
+            <div class="result-coords ow" id="nr-ow"></div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="copyNether('ow')">⎘ Copiar</button>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:.6rem 0;">
+        <div class="result-row">
+          <div>
+            <div class="result-label">🔥 Nether (portal aquí)</div>
+            <div class="result-coords nw" id="nr-nw"></div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="copyNether('nw')">⎘ Copiar</button>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:.6rem 0;">
+        <div class="btn-row">
+          <button class="btn btn-gold btn-sm" onclick="saveNetherEntry('ow')">+ Guardar como Overworld</button>
+          <button class="btn btn-danger btn-sm" onclick="saveNetherEntry('nw')">+ Guardar como Nether</button>
+        </div>
+      </div>
+
+      <div style="margin-top:1.25rem;">
+        <div class="card-title" style="margin-bottom:.7rem;">O convierte desde Nether → Overworld</div>
+        <div class="fg fg-3" style="margin-bottom:.6rem;">
+          <div><label>X (Nether)</label><input id="nn-x" type="number" placeholder="-175.68" step="0.01" oninput="calcOverworld()"></div>
+          <div><label>Y (Nether)</label><input id="nn-y" type="number" placeholder="64" step="0.01" oninput="calcOverworld()"></div>
+          <div><label>Z (Nether)</label><input id="nn-z" type="number" placeholder="-114.79" step="0.01" oninput="calcOverworld()"></div>
+        </div>
+        <div class="result-box" id="overworld-result-box">
+          <div class="result-row">
+            <div>
+              <div class="result-label">🔥 Nether (original)</div>
+              <div class="result-coords nw" id="or-nw"></div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="copyOW('nw')">⎘ Copiar</button>
+          </div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:.6rem 0;">
+          <div class="result-row">
+            <div>
+              <div class="result-label">🌿 Overworld (portal aquí)</div>
+              <div class="result-coords ow" id="or-ow"></div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="copyOW('ow')">⎘ Copiar</button>
+          </div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:.6rem 0;">
+          <div class="btn-row">
+            <button class="btn btn-gold btn-sm" onclick="saveOWEntry('ow')">+ Guardar como Overworld</button>
+            <button class="btn btn-danger btn-sm" onclick="saveOWEntry('nw')">+ Guardar como Nether</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: Export / Import ── -->
+  <div id="tab-io" class="tab-content">
+    <div class="io-grid">
+      <div class="io-card">
+        <div class="card-title">Exportar</div>
+        <p class="io-desc">Descarga un archivo <code>.json</code> con todos los mundos y coordenadas. Úsalo como copia de seguridad o para mover datos entre dispositivos.</p>
+        <div class="btn-row">
+          <button class="btn btn-gold" onclick="exportAll()">⬇ Exportar todo</button>
+          <button class="btn btn-ghost" onclick="exportWorld()">⬇ Solo mundo actual</button>
+        </div>
+        <div class="io-count" id="export-info"></div>
+      </div>
+      <div class="io-card">
+        <div class="card-title">Importar</div>
+        <p class="io-desc">Carga un archivo exportado previamente. Puedes <strong>fusionar</strong> (añadir sin borrar) o <strong>reemplazar</strong> todo.</p>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="handleImport()">
+        <div class="btn-row">
+          <button class="btn btn-gold" onclick="document.getElementById('import-file').click()">⬆ Seleccionar archivo</button>
+        </div>
+        <div class="io-count" id="import-info"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<!-- Modal: nuevo mundo -->
+<div class="modal-bg" id="world-modal">
+  <div class="modal">
+    <h2 id="world-modal-title">Nuevo Mundo</h2>
+    <p id="world-modal-desc">Dale un nombre a tu mundo para diferenciarlo de otros.</p>
+    <input type="text" id="world-name-input" placeholder="Mi Servidor, SMP, Survival…" maxlength="30"
+      onkeydown="if(event.key==='Enter')confirmWorldModal()">
+    <div class="btn-row">
+      <button class="btn btn-gold" id="world-modal-btn" onclick="confirmWorldModal()">Crear</button>
+      <button class="btn btn-ghost" onclick="closeWorldModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: importar -->
+<div class="modal-bg" id="import-modal">
+  <div class="modal">
+    <h2>Importar datos</h2>
+    <p id="import-modal-desc"></p>
+    <div class="btn-row">
+      <button class="btn btn-gold" onclick="doImport('merge')">Fusionar</button>
+      <button class="btn btn-danger" onclick="doImport('replace')">Reemplazar todo</button>
+      <button class="btn btn-ghost" onclick="closeImportModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+//  DATA LAYER
+// ══════════════════════════════════════════════
+const LS_KEY = 'mc_atlas_v2';
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY)) || defaultData(); }
+  catch(e) { return defaultData(); }
+}
+function save(data) { localStorage.setItem(LS_KEY, JSON.stringify(data)); }
+function defaultData() {
+  return { worlds: [{ id: uid(), name: 'Mi Mundo', entries: [] }], activeWorld: null };
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+let data = load();
+let activeWorldId = data.activeWorld || data.worlds[0]?.id || null;
+let importPending = null;
+let netherCache = { ow: null, nw: null };
+let owCache     = { ow: null, nw: null };
+
+function currentWorld() { return data.worlds.find(w => w.id === activeWorldId) || data.worlds[0]; }
+function currentEntries() { return currentWorld()?.entries || []; }
+
+// ══════════════════════════════════════════════
+//  WORLDS
+// ══════════════════════════════════════════════
+function renderWorlds() {
+  const cw = currentWorld();
+  const tabs = document.getElementById('world-tabs');
+  tabs.innerHTML = data.worlds.map(w =>
+    `<button class="world-tab${w.id===cw?.id?' active':''}"
+      onclick="selectWorld('${w.id}')"
+      ondblclick="openRenameModal('${w.id}')"
+      title="Doble clic para renombrar"
+    >${esc(w.name)}</button>`
+  ).join('') + `<button class="world-tab add-world" onclick="openWorldModal()">+ Nuevo</button>`;
+  document.getElementById('btn-del-world').style.display = data.worlds.length > 1 ? '' : 'none';
+}
+
+function selectWorld(id) {
+  activeWorldId = id;
+  data.activeWorld = id;
+  save(data);
+  renderWorlds();
+  renderList();
+  updateExportInfo();
+}
+
+// Modal mode: 'create' | 'rename'
+let worldModalMode = 'create';
+let worldModalTargetId = null;
+
+function openWorldModal() {
+  worldModalMode = 'create';
+  worldModalTargetId = null;
+  document.getElementById('world-modal-title').textContent = 'Nuevo Mundo';
+  document.getElementById('world-modal-desc').textContent = 'Dale un nombre a tu mundo para diferenciarlo de otros.';
+  document.getElementById('world-modal-btn').textContent = 'Crear';
+  document.getElementById('world-name-input').value = '';
+  document.getElementById('world-modal').classList.add('show');
+  setTimeout(() => document.getElementById('world-name-input').focus(), 80);
+}
+
+function openRenameModal(id) {
+  const w = data.worlds.find(x => x.id === id);
+  if (!w) return;
+  worldModalMode = 'rename';
+  worldModalTargetId = id;
+  document.getElementById('world-modal-title').textContent = 'Renombrar Mundo';
+  document.getElementById('world-modal-desc').textContent = `Nuevo nombre para "${w.name}".`;
+  document.getElementById('world-modal-btn').textContent = 'Guardar';
+  document.getElementById('world-name-input').value = w.name;
+  document.getElementById('world-modal').classList.add('show');
+  setTimeout(() => {
+    const inp = document.getElementById('world-name-input');
+    inp.focus(); inp.select();
+  }, 80);
+}
+
+function closeWorldModal() { document.getElementById('world-modal').classList.remove('show'); }
+
+function confirmWorldModal() {
+  if (worldModalMode === 'rename') renameWorld();
+  else createWorld();
+}
+
+function createWorld() {
+  const name = document.getElementById('world-name-input').value.trim();
+  if (!name) { toast('Escribe un nombre'); return; }
+  const w = { id: uid(), name, entries: [] };
+  data.worlds.push(w);
+  activeWorldId = w.id;
+  data.activeWorld = w.id;
+  save(data);
+  closeWorldModal();
+  renderWorlds();
+  renderList();
+  toast(`✓ Mundo "${name}" creado`);
+}
+
+function renameWorld() {
+  const name = document.getElementById('world-name-input').value.trim();
+  if (!name) { toast('Escribe un nombre'); return; }
+  const w = data.worlds.find(x => x.id === worldModalTargetId);
+  if (!w) return;
+  w.name = name;
+  save(data);
+  closeWorldModal();
+  renderWorlds();
+  updateExportInfo();
+  toast(`✓ Mundo renombrado a "${name}"`);
+}
+
+function deleteWorld() {
+  const cw = currentWorld();
+  if (!cw) return;
+  if (data.worlds.length <= 1) { toast('No puedes borrar el único mundo'); return; }
+  if (!confirm(`¿Borrar el mundo "${cw.name}" y todas sus coordenadas (${cw.entries.length})?`)) return;
+  data.worlds = data.worlds.filter(w => w.id !== cw.id);
+  activeWorldId = data.worlds[0].id;
+  data.activeWorld = activeWorldId;
+  save(data);
+  renderWorlds();
+  renderList();
+  toast('Mundo eliminado');
+}
+
+// ══════════════════════════════════════════════
+//  EXECUTE PARSER
+// ══════════════════════════════════════════════
+// Matches: /execute in minecraft:<dim> run tp @s X Y Z [yaw pitch]
+const EXEC_RE = /execute\s+in\s+minecraft:(\w+)\s+run\s+tp\s+\S+\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)/i;
+
+// Also matches bare "X Y Z" or "X Y Z yaw pitch" (3-5 numbers)
+const BARE_RE = /^[\s]*?([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)/;
+
+let parsedExec = null;
+
+function parseExecute() {
+  const raw = document.getElementById('exec-input').value.trim();
+  const preview = document.getElementById('parse-preview');
+  const btnUse  = document.getElementById('btn-use-exec');
+  const btnNether = document.getElementById('btn-use-exec-nether');
+  parsedExec = null;
+
+  let m = raw.match(EXEC_RE);
+  if (m) {
+    parsedExec = { x: parseFloat(m[2]), y: parseFloat(m[3]), z: parseFloat(m[4]), dim: normalizeDim(m[1]) };
+  } else {
+    // Try bare coords
+    let bm = raw.match(BARE_RE);
+    if (bm) {
+      parsedExec = { x: parseFloat(bm[1]), y: parseFloat(bm[2]), z: parseFloat(bm[3]), dim: 'overworld' };
+    }
+  }
+
+  if (parsedExec) {
+    document.getElementById('pp-x').textContent = parsedExec.x;
+    document.getElementById('pp-y').textContent = parsedExec.y;
+    document.getElementById('pp-z').textContent = parsedExec.z;
+    document.getElementById('pp-dim').textContent = DIM_LABEL[parsedExec.dim] || parsedExec.dim;
+    preview.classList.add('show');
+    btnUse.disabled = false;
+    btnNether.style.display = parsedExec.dim === 'overworld' ? '' : 'none';
+  } else {
+    preview.classList.remove('show');
+    btnUse.disabled = true;
+    btnNether.style.display = 'none';
+  }
+}
+
+function normalizeDim(raw) {
+  const r = raw.toLowerCase();
+  if (r === 'overworld') return 'overworld';
+  if (r === 'the_nether' || r === 'nether') return 'nether';
+  if (r === 'the_end' || r === 'end') return 'end';
+  return 'otro';
+}
+
+function useExecute(toNether) {
+  if (!parsedExec) return;
+  let { x, y, z, dim } = parsedExec;
+  if (toNether) { x = round(x / 8, 2); z = round(z / 8, 2); dim = 'nether'; }
+  document.getElementById('f-x').value   = x;
+  document.getElementById('f-y').value   = y;
+  document.getElementById('f-z').value   = z;
+  document.getElementById('f-dim').value = dim;
+  clearExec();
+  switchTab('coords', document.querySelector('.tab-btn'));
+  document.getElementById('f-name').focus();
+  toast('Coordenadas cargadas en el formulario');
+}
+
+function clearExec() {
+  document.getElementById('exec-input').value = '';
+  document.getElementById('parse-preview').classList.remove('show');
+  document.getElementById('btn-use-exec').disabled = true;
+  document.getElementById('btn-use-exec-nether').style.display = 'none';
+  parsedExec = null;
+}
+
+// ══════════════════════════════════════════════
+//  ENTRY CRUD
+// ══════════════════════════════════════════════
+function addEntry() {
+  const name = document.getElementById('f-name').value.trim();
+  const xVal = document.getElementById('f-x').value.trim();
+  const zVal = document.getElementById('f-z').value.trim();
+  if (!name || xVal === '' || zVal === '') { toast('Nombre, X y Z son obligatorios'); return; }
+
+  const entry = {
+    id:   uid(),
+    name,
+    x:    parseFloat(xVal),
+    y:    document.getElementById('f-y').value.trim() !== '' ? parseFloat(document.getElementById('f-y').value) : null,
+    z:    parseFloat(zVal),
+    dim:  document.getElementById('f-dim').value,
+    cat:  document.getElementById('f-cat').value.trim(),
+    note: document.getElementById('f-note').value.trim(),
+    ts:   new Date().toISOString()
+  };
+
+  currentWorld().entries.unshift(entry);
+  save(data);
+  clearForm();
+  renderList();
+  updateExportInfo();
+  toast('✓ Coordenada añadida');
+}
+
+function deleteEntry(id) {
+  if (!confirm('¿Eliminar esta coordenada?')) return;
+  const w = currentWorld();
+  w.entries = w.entries.filter(e => e.id !== id);
+  save(data);
+  renderList();
+  updateExportInfo();
+  toast('Coordenada eliminada');
+}
+
+function clearForm() {
+  ['f-name','f-x','f-y','f-z','f-cat','f-note'].forEach(i => document.getElementById(i).value = '');
+  document.getElementById('f-dim').value = 'overworld';
+}
+
+// ══════════════════════════════════════════════
+//  COPY HELPERS
+// ══════════════════════════════════════════════
+function copyEntry(entry, format) {
+  let txt;
+  if (format === 'xyz') {
+    txt = entry.y !== null ? `${entry.x} ${entry.y} ${entry.z}` : `${entry.x} ${entry.z}`;
+  } else if (format === 'tp') {
+    const dim = `minecraft:${entry.dim === 'otro' ? 'overworld' : entry.dim === 'end' ? 'the_end' : entry.dim === 'nether' ? 'the_nether' : 'overworld'}`;
+    txt = `/execute in ${dim} run tp @s ${entry.x} ${entry.y ?? 64} ${entry.z}`;
+  }
+  navigator.clipboard.writeText(txt).then(() => toast('📋 Copiado'));
+}
+
+function showNetherConvert(entry) {
+  // Switch to nether tab and fill
+  document.getElementById('n-x').value = entry.x;
+  document.getElementById('n-y').value = entry.y ?? 64;
+  document.getElementById('n-z').value = entry.z;
+  calcNether();
+  switchTab('nether', document.querySelectorAll('.tab-btn')[1]);
+}
+
+// ══════════════════════════════════════════════
+//  RENDER LIST
+// ══════════════════════════════════════════════
+const DIM_LABEL = { overworld:'Overworld', nether:'Nether', end:'The End', otro:'Otro' };
+
+function renderList() {
+  const q    = document.getElementById('search').value.toLowerCase();
+  const dimF = document.getElementById('filter-dim').value;
+  const sort = document.getElementById('sort-by').value;
+  let list   = currentEntries().filter(e =>
+    (!dimF || e.dim === dimF) &&
+    (!q || [e.name, e.cat, e.note].join(' ').toLowerCase().includes(q))
+  );
+  if (sort === 'oldest') list = [...list].reverse();
+  else if (sort === 'name') list = [...list].sort((a,b) => a.name.localeCompare(b.name));
+  else if (sort === 'dim')  list = [...list].sort((a,b) => a.dim.localeCompare(b.dim));
+
+  const total = currentEntries().length;
+  document.getElementById('list-count').textContent =
+    list.length === total ? `${total} coordenada${total!==1?'s':''}` :
+    `${list.length} de ${total} coordenada${total!==1?'s':''}`;
+
+  const el = document.getElementById('list');
+  if (!list.length) {
+    el.innerHTML = `<div class="empty">${total
+      ? 'Ninguna coordenada coincide con la búsqueda.'
+      : 'Este mundo no tiene coordenadas aún.<br>Añade la primera con el formulario de arriba,<br>o pega un comando <code style="font-size:.75rem;color:var(--green-l)">/execute</code> para empezar rápido.'
+    }</div>`;
+    return;
+  }
+
+  el.innerHTML = list.map(e => {
+    const coords = e.y !== null
+      ? `X ${fmt(e.x)}  Y ${fmt(e.y)}  Z ${fmt(e.z)}`
+      : `X ${fmt(e.x)}  Z ${fmt(e.z)}`;
+    const date = new Date(e.ts).toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'});
+    const isOW  = e.dim === 'overworld';
+    return `<div class="entry">
+      <span class="badge b-${esc(e.dim)}">${DIM_LABEL[e.dim]||e.dim}</span>
+      <div>
+        <div class="entry-name">${esc(e.name)}${e.cat?` <span class="entry-cat">· ${esc(e.cat)}</span>`:''}</div>
+        <div class="entry-coords">${coords}</div>
+        ${e.note ? `<div class="entry-note">${esc(e.note)}</div>` : ''}
+        <div class="entry-date">${date}</div>
+      </div>
+      <div class="entry-actions">
+        <div class="icon-btn-row">
+          <button class="icon-btn cp" onclick='copyEntry(${JSON.stringify(e)},"xyz")' title="Copiar X Y Z">⎘ XYZ</button>
+          <button class="icon-btn cp" onclick='copyEntry(${JSON.stringify(e)},"tp")' title="Copiar /execute">/tp</button>
+          ${isOW ? `<button class="icon-btn nether" onclick='showNetherConvert(${JSON.stringify(e)})' title="Convertir a Nether">🔥</button>` : ''}
+          <button class="icon-btn del" onclick="deleteEntry('${e.id}')" title="Eliminar">✕</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+//  NETHER CALCULATOR
+// ══════════════════════════════════════════════
+function calcNether() {
+  const x = parseFloat(document.getElementById('n-x').value);
+  const y = parseFloat(document.getElementById('n-y').value);
+  const z = parseFloat(document.getElementById('n-z').value);
+  const box = document.getElementById('nether-result-box');
+  if (isNaN(x) || isNaN(z)) { box.classList.remove('show'); return; }
+  const nx = round(x / 8, 2), nz = round(z / 8, 2);
+  const ny = isNaN(y) ? '—' : y;
+  netherCache.ow = { x, y: isNaN(y)?null:y, z, dim:'overworld' };
+  netherCache.nw = { x:nx, y: isNaN(y)?null:Math.min(122, Math.max(10, y)), z:nz, dim:'nether' };
+  document.getElementById('nr-ow').textContent = `X ${fmt(x)}  Y ${ny}  Z ${fmt(z)}`;
+  document.getElementById('nr-nw').textContent = `X ${fmt(nx)}  Y ${isNaN(y)?'~64':Math.min(122,Math.max(10,y))}  Z ${fmt(nz)}`;
+  box.classList.add('show');
+}
+
+function calcOverworld() {
+  const x = parseFloat(document.getElementById('nn-x').value);
+  const y = parseFloat(document.getElementById('nn-y').value);
+  const z = parseFloat(document.getElementById('nn-z').value);
+  const box = document.getElementById('overworld-result-box');
+  if (isNaN(x) || isNaN(z)) { box.classList.remove('show'); return; }
+  const ox = round(x * 8, 2), oz = round(z * 8, 2);
+  owCache.nw = { x, y: isNaN(y)?null:y, z, dim:'nether' };
+  owCache.ow = { x:ox, y: isNaN(y)?null:y, z:oz, dim:'overworld' };
+  document.getElementById('or-nw').textContent = `X ${fmt(x)}  Y ${isNaN(y)?'—':y}  Z ${fmt(z)}`;
+  document.getElementById('or-ow').textContent  = `X ${fmt(ox)}  Y ${isNaN(y)?'—':y}  Z ${fmt(oz)}`;
+  box.classList.add('show');
+}
+
+function copyNether(which) {
+  const e = netherCache[which];
+  if (!e) return;
+  navigator.clipboard.writeText(`${e.x} ${e.y??64} ${e.z}`).then(() => toast('📋 Copiado'));
+}
+function copyOW(which) {
+  const e = owCache[which];
+  if (!e) return;
+  navigator.clipboard.writeText(`${e.x} ${e.y??64} ${e.z}`).then(() => toast('📋 Copiado'));
+}
+
+function saveNetherEntry(which) {
+  const e = netherCache[which];
+  if (!e) return;
+  document.getElementById('f-x').value   = e.x;
+  document.getElementById('f-y').value   = e.y ?? '';
+  document.getElementById('f-z').value   = e.z;
+  document.getElementById('f-dim').value = e.dim;
+  switchTab('coords', document.querySelector('.tab-btn'));
+  document.getElementById('f-name').focus();
+  toast('Coordenadas cargadas → ponle un nombre y guarda');
+}
+function saveOWEntry(which) {
+  const e = owCache[which];
+  if (!e) return;
+  document.getElementById('f-x').value   = e.x;
+  document.getElementById('f-y').value   = e.y ?? '';
+  document.getElementById('f-z').value   = e.z;
+  document.getElementById('f-dim').value = e.dim;
+  switchTab('coords', document.querySelector('.tab-btn'));
+  document.getElementById('f-name').focus();
+  toast('Coordenadas cargadas → ponle un nombre y guarda');
+}
+
+// ══════════════════════════════════════════════
+//  EXPORT / IMPORT
+// ══════════════════════════════════════════════
+function exportAll() {
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  download(blob, `atlas_todos_los_mundos_${dateStr()}.json`);
+  toast('⬇ Exportando todos los mundos…');
+}
+
+function exportWorld() {
+  const w = currentWorld();
+  const blob = new Blob([JSON.stringify({worlds:[w]}, null, 2)], {type:'application/json'});
+  download(blob, `atlas_${slug(w.name)}_${dateStr()}.json`);
+  toast(`⬇ Exportando "${w.name}"…`);
+}
+
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function handleImport() {
+  const file = document.getElementById('import-file').files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed.worlds || !Array.isArray(parsed.worlds)) throw new Error('Formato inválido');
+      const totalEntries = parsed.worlds.reduce((s,w) => s+(w.entries?.length||0), 0);
+      importPending = parsed;
+      document.getElementById('import-modal-desc').textContent =
+        `El archivo contiene ${parsed.worlds.length} mundo(s) con ${totalEntries} coordenada(s) en total. ¿Cómo quieres importarlos?`;
+      document.getElementById('import-info').textContent = '';
+      document.getElementById('import-modal').classList.add('show');
+    } catch(err) {
+      toast('✗ Archivo inválido o corrupto');
+    }
+    document.getElementById('import-file').value = '';
+  };
+  r.readAsText(file);
+}
+
+function closeImportModal() {
+  document.getElementById('import-modal').classList.remove('show');
+  importPending = null;
+}
+
+function doImport(mode) {
+  if (!importPending) return;
+  if (mode === 'replace') {
+    data = importPending;
+    activeWorldId = data.worlds[0]?.id || null;
+    data.activeWorld = activeWorldId;
+  } else {
+    // merge: add worlds by name, merge entries by id
+    for (const iw of importPending.worlds) {
+      const existing = data.worlds.find(w => w.name === iw.name);
+      if (existing) {
+        const existingIds = new Set(existing.entries.map(e => e.id));
+        existing.entries.push(...(iw.entries||[]).filter(e => !existingIds.has(e.id)));
+      } else {
+        data.worlds.push(iw);
+      }
+    }
+  }
+  save(data);
+  closeImportModal();
+  renderWorlds();
+  renderList();
+  updateExportInfo();
+  toast('✓ Importación completada');
+}
+
+function updateExportInfo() {
+  const w = currentWorld();
+  const total = data.worlds.reduce((s,x) => s+(x.entries?.length||0), 0);
+  const info = document.getElementById('export-info');
+  if (info) info.textContent = `${data.worlds.length} mundo(s) · ${total} coordenada(s) en total`;
+}
+
+// ══════════════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════════════
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  // Find the right button
+  const btns = document.querySelectorAll('.tab-btn');
+  const map = {coords:0, nether:1, io:2};
+  btns[map[id]]?.classList.add('active');
+}
+
+// ══════════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════════
+function fmt(n) { return Number.isInteger(n) ? n : parseFloat(n.toFixed(2)); }
+function round(n, d) { return parseFloat(n.toFixed(d)); }
+function dateStr() { return new Date().toISOString().slice(0,10); }
+function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]/g,'-').replace(/-+/g,'-').slice(0,20); }
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+// ══════════════════════════════════════════════
+//  BOOT
+// ══════════════════════════════════════════════
+renderWorlds();
+renderList();
+updateExportInfo();
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey||e.metaKey) && e.key==='Enter') {
+    if (document.getElementById('tab-coords').classList.contains('active')) addEntry();
+  }
+  if (e.key === 'Escape') {
+    closeWorldModal(); closeImportModal();
+  }
+});
+</script>
+</body>
+</html>
